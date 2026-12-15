@@ -1,0 +1,52 @@
+# Production: migrations run as a one-shot step before the API starts.
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Required env: DATABASE_URL, POSTGRES_PASSWORD, JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, CORS_ORIGIN, PUBLIC_API_URL.
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: officeview
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: officeview
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U officeview']
+      interval: 5s
+      retries: 10
+
+  migrate:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command:
+      ['node', 'node_modules/typeorm/cli.js', '-d', 'dist/database/data-source.js', 'migration:run']
+    environment: &apienv
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET}
+      CORS_ORIGIN: ${CORS_ORIGIN:?set CORS_ORIGIN}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-5}
+      LIVE_SIMULATOR: 'false'
+    depends_on: { postgres: { condition: service_healthy } }
+    restart: 'no'
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    restart: unless-stopped
+    environment: *apienv
+    ports: ['3000:3000']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { VITE_API_URL: '${PUBLIC_API_URL:?set PUBLIC_API_URL}' }
+    restart: unless-stopped
+    ports: ['80:80']
+    depends_on: [api]
+
+volumes:
+  pgdata:

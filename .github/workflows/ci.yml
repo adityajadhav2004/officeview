@@ -1,0 +1,48 @@
+name: CI
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: officeview, POSTGRES_PASSWORD: officeview, POSTGRES_DB: officeview }
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U officeview" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://officeview:officeview@localhost:5432/officeview
+      TEST_DATABASE_URL: postgres://officeview:officeview@localhost:5432/officeview_test
+      JWT_ACCESS_SECRET: ci-access-secret-0123456789abcdef0123456789
+      JWT_REFRESH_SECRET: ci-refresh-secret-0123456789abcdef012345678
+      LIVE_SIMULATOR: 'false'
+      VITE_API_URL: http://localhost:3000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version-file: .nvmrc, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @officeview/shared build
+      - name: Lint
+        run: pnpm lint
+      - name: Build
+        run: pnpm build
+      - name: Unit tests
+        run: pnpm test
+      - name: Create test database
+        run: PGPASSWORD=officeview psql -h localhost -U officeview -d officeview -c "CREATE DATABASE officeview_test"
+      - name: API e2e (real Postgres)
+        run: pnpm --filter @officeview/api test:e2e
+      - name: API client is up to date
+        run: pnpm api:client && git diff --exit-code apps/api/openapi.json apps/web/src/api/schema.d.ts
+      - name: Migrate + seed
+        run: pnpm db:migrate && pnpm db:seed
+      - name: Playwright
+        run: pnpm --filter @officeview/web exec playwright install --with-deps chromium && pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-report, path: apps/web/playwright-report }

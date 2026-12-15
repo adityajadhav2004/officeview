@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+**/coverage
+.env
+.git
+apps/web/test-results
+apps/web/playwright-report
+apps/web/e2e/.auth

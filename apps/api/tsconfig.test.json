@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": ".", "incremental": false, "isolatedModules": true },
+  "include": ["src", "test"]
+}

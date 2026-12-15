@@ -1,0 +1,14 @@
+node_modules
+dist
+coverage
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+apps/web/test-results
+apps/web/playwright-report
+apps/api/openapi.json.tmp
+apps/web/e2e/.auth
+apps/web/models-src/*
+!apps/web/models-src/README.md

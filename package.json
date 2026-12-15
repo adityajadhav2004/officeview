@@ -1,0 +1,42 @@
+{
+  "name": "officeview",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @officeview/shared build && pnpm --parallel --filter @officeview/api --filter @officeview/web dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "db:migrate": "pnpm --filter @officeview/api db:migrate",
+    "db:seed": "pnpm --filter @officeview/api db:seed",
+    "api:client": "pnpm --filter @officeview/api openapi && pnpm --filter @officeview/web api:client",
+    "e2e": "pnpm --filter @officeview/web e2e"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@nestjs/core",
+      "bcrypt",
+      "cpu-features",
+      "draco3dgltf",
+      "esbuild",
+      "protobufjs",
+      "sharp",
+      "ssh2",
+      "vue-demi"
+    ]
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-vue": "^10.13.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.75.0",
+    "vue-eslint-parser": "^10.5.1"
+  }
+}

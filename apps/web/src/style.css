@@ -1,0 +1,367 @@
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap');
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * OfficeView design tokens.
+ * Warm-white canvas, cool-grey ink, one indigo primary and a lavender accent.
+ * Status colours are semantic (available / busy / inactive / celebrating) and reused by the 3D scene.
+ */
+:root {
+  --radius: 0.875rem;
+
+  /* surfaces */
+  --background: oklch(0.982 0.004 85);
+  --surface: oklch(1 0 0);
+  --surface-muted: oklch(0.968 0.005 270);
+  --foreground: oklch(0.22 0.018 270);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+
+  /* brand */
+  --primary: oklch(0.53 0.2 270);
+  --primary-foreground: oklch(0.99 0 0);
+  --lavender: oklch(0.955 0.025 290);
+  --lavender-foreground: oklch(0.42 0.13 290);
+
+  /* neutrals */
+  --secondary: oklch(0.962 0.006 270);
+  --secondary-foreground: oklch(0.3 0.02 270);
+  --muted: oklch(0.962 0.006 270);
+  --muted-foreground: oklch(0.52 0.015 270);
+  --accent: oklch(0.955 0.012 275);
+  --accent-foreground: oklch(0.28 0.04 270);
+  --border: oklch(0.915 0.006 270);
+  --input: oklch(0.905 0.008 270);
+  --ring: oklch(0.6 0.17 270);
+
+  /* semantic */
+  --destructive: oklch(0.58 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --success: oklch(0.64 0.14 158);
+  --success-ink: oklch(0.42 0.1 158);
+  --warning: oklch(0.77 0.14 75);
+  --warning-ink: oklch(0.47 0.11 65);
+  --danger: oklch(0.62 0.19 25);
+  --danger-ink: oklch(0.48 0.17 25);
+  --status-available: oklch(0.68 0.15 158);
+  --status-busy: oklch(0.74 0.15 60);
+  --status-inactive: oklch(0.72 0.015 270);
+  --status-celebrating: oklch(0.62 0.2 300);
+
+  /* charts */
+  --chart-1: oklch(0.55 0.19 270);
+  --chart-2: oklch(0.7 0.12 200);
+  --chart-3: oklch(0.78 0.13 80);
+  --chart-4: oklch(0.65 0.18 25);
+  --chart-5: oklch(0.62 0.15 300);
+
+  /* elevation */
+  --shadow-xs: 0 1px 2px oklch(0.3 0.03 270 / 0.06);
+  --shadow-sm: 0 1px 2px oklch(0.3 0.03 270 / 0.05), 0 2px 8px -2px oklch(0.3 0.03 270 / 0.07);
+  --shadow-md: 0 2px 4px oklch(0.3 0.03 270 / 0.04), 0 8px 24px -6px oklch(0.3 0.03 270 / 0.12);
+  --shadow-float: 0 1px 1px oklch(0.3 0.03 270 / 0.04), 0 12px 40px -12px oklch(0.3 0.04 270 / 0.2);
+
+  /* motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* liquid glass */
+  --glass-top: oklch(1 0 0 / 0.8);
+  --glass-bottom: oklch(0.985 0.004 270 / 0.6);
+  --glass-sheen: oklch(1 0 0 / 0.55);
+  --glass-edge: oklch(1 0 0 / 0.7);
+  --glass-highlight: oklch(1 0 0 / 0.95);
+  --glass-lowlight: oklch(1 0 0 / 0.3);
+  --glass-hairline: oklch(0.3 0.03 270 / 0.08);
+  --glass-shadow:
+    0 2px 6px -2px oklch(0.25 0.05 270 / 0.08), 0 14px 44px -14px oklch(0.25 0.05 270 / 0.24);
+  --glass-filter: blur(22px) saturate(1.9) brightness(1.04);
+
+  /* page aurora + brand gradients */
+  --app-bg:
+    radial-gradient(1100px 600px at 0% 0%, oklch(0.93 0.05 290 / 0.55), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, oklch(0.93 0.05 230 / 0.5), transparent 60%),
+    radial-gradient(800px 600px at 60% 100%, oklch(0.95 0.04 340 / 0.4), transparent 60%),
+    var(--background);
+  --brand-gradient: linear-gradient(
+    135deg,
+    oklch(0.58 0.2 270),
+    oklch(0.6 0.2 300) 55%,
+    oklch(0.68 0.17 345)
+  );
+  --hero-gradient:
+    radial-gradient(120% 140% at 0% 0%, oklch(0.62 0.19 275 / 0.9), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, oklch(0.7 0.16 330 / 0.8), transparent 55%),
+    radial-gradient(120% 140% at 50% 120%, oklch(0.72 0.12 200 / 0.75), transparent 60%),
+    oklch(0.45 0.16 280);
+  --surface-fill: oklch(1 0 0 / 0.72);
+
+  /* 3D scene backdrop */
+  --scene-bg:
+    radial-gradient(1200px 700px at 55% 45%, oklch(0.995 0.003 85) 0%, transparent 70%),
+    radial-gradient(900px 600px at 15% 10%, oklch(0.96 0.02 290 / 0.55) 0%, transparent 60%),
+    radial-gradient(900px 600px at 90% 90%, oklch(0.96 0.025 230 / 0.5) 0%, transparent 60%),
+    oklch(0.972 0.006 85);
+}
+
+/* Dark theme: deep ink canvas, indigo / lavender accents, frosted smoke glass. */
+.dark {
+  --background: oklch(0.17 0.012 270);
+  --surface: oklch(0.21 0.014 270);
+  --surface-muted: oklch(0.245 0.016 270);
+  --foreground: oklch(0.95 0.006 270);
+  --card: oklch(0.21 0.014 270);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.23 0.015 270);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.68 0.17 275);
+  --primary-foreground: oklch(0.16 0.02 270);
+  --lavender: oklch(0.3 0.05 290);
+  --lavender-foreground: oklch(0.86 0.08 290);
+  --secondary: oklch(0.26 0.016 270);
+  --secondary-foreground: oklch(0.92 0.01 270);
+  --muted: oklch(0.26 0.016 270);
+  --muted-foreground: oklch(0.7 0.015 270);
+  --accent: oklch(0.28 0.03 275);
+  --accent-foreground: oklch(0.95 0.01 270);
+  --border: oklch(1 0 0 / 0.09);
+  --input: oklch(1 0 0 / 0.12);
+  --ring: oklch(0.68 0.17 275);
+  --success-ink: oklch(0.8 0.13 158);
+  --warning-ink: oklch(0.85 0.12 75);
+  --danger-ink: oklch(0.76 0.15 25);
+  --shadow-xs: 0 1px 2px oklch(0 0 0 / 0.3);
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.3), 0 2px 8px -2px oklch(0 0 0 / 0.35);
+  --shadow-md: 0 2px 4px oklch(0 0 0 / 0.3), 0 8px 24px -6px oklch(0 0 0 / 0.45);
+  --shadow-float: 0 1px 1px oklch(0 0 0 / 0.3), 0 12px 40px -12px oklch(0 0 0 / 0.6);
+
+  --glass-top: oklch(0.34 0.02 270 / 0.62);
+  --glass-bottom: oklch(0.22 0.018 270 / 0.5);
+  --glass-sheen: oklch(1 0 0 / 0.1);
+  --glass-edge: oklch(1 0 0 / 0.12);
+  --glass-highlight: oklch(1 0 0 / 0.16);
+  --glass-lowlight: oklch(1 0 0 / 0.04);
+  --glass-hairline: oklch(0 0 0 / 0.3);
+  --glass-shadow: 0 2px 6px -2px oklch(0 0 0 / 0.4), 0 16px 48px -14px oklch(0 0 0 / 0.65);
+  --glass-filter: blur(24px) saturate(1.6) brightness(0.92);
+
+  --app-bg:
+    radial-gradient(1100px 600px at 0% 0%, oklch(0.32 0.08 290 / 0.45), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, oklch(0.3 0.07 230 / 0.4), transparent 60%),
+    radial-gradient(800px 600px at 60% 100%, oklch(0.3 0.08 340 / 0.3), transparent 60%),
+    var(--background);
+  --brand-gradient: linear-gradient(
+    135deg,
+    oklch(0.62 0.19 270),
+    oklch(0.64 0.19 300) 55%,
+    oklch(0.72 0.16 345)
+  );
+  --hero-gradient:
+    radial-gradient(120% 140% at 0% 0%, oklch(0.5 0.18 275 / 0.85), transparent 55%),
+    radial-gradient(120% 140% at 100% 0%, oklch(0.55 0.16 330 / 0.7), transparent 55%),
+    radial-gradient(120% 140% at 50% 120%, oklch(0.55 0.12 200 / 0.6), transparent 60%),
+    oklch(0.3 0.1 280);
+  --surface-fill: oklch(0.24 0.015 270 / 0.62);
+  --scene-bg:
+    radial-gradient(1200px 700px at 55% 45%, oklch(0.25 0.02 275) 0%, transparent 70%),
+    radial-gradient(900px 600px at 15% 10%, oklch(0.3 0.06 290 / 0.45) 0%, transparent 60%),
+    radial-gradient(900px 600px at 90% 90%, oklch(0.28 0.05 230 / 0.4) 0%, transparent 60%),
+    oklch(0.16 0.012 270);
+}
+
+@theme inline {
+  --font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'SF Pro Text', sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-heading: var(--font-sans);
+  --radius-sm: calc(var(--radius) - 6px);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-lavender: var(--lavender);
+  --color-lavender-foreground: var(--lavender-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-ink: var(--success-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+  --color-available: var(--status-available);
+  --color-busy: var(--status-busy);
+  --color-inactive: var(--status-inactive);
+  --color-celebrating: var(--status-celebrating);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --shadow-xs: var(--shadow-xs);
+  --shadow-sm: var(--shadow-sm);
+  --shadow-md: var(--shadow-md);
+  --shadow-float: var(--shadow-float);
+  --ease-out: var(--ease-out);
+  /* `backwards`, not `both`: a filled opacity animation makes Chromium treat the element as a
+     backdrop root, which silently disables the glass blur of everything inside it. */
+  --animate-fade-up: fade-up 0.4s var(--ease-out) backwards;
+  --animate-pulse-soft: pulse-soft 2s ease-in-out infinite;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    font-feature-settings: 'ss01', 'ss02';
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 14px;
+    letter-spacing: -0.006em;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.018em;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+  /* Seamless UI: no visible scrollbars; content still scrolls (trackpad, wheel, touch, keyboard). */
+  * {
+    scrollbar-width: none;
+  }
+  *::-webkit-scrollbar {
+    display: none;
+  }
+  ::selection {
+    background: oklch(0.88 0.06 275);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Translucent floating surface used over the 3D office. */
+/* Liquid glass: layered translucent fill + specular sheen + bright top edge / soft bottom edge,
+   heavy frosted backdrop. Theme-aware through the --glass-* variables. */
+@utility glass {
+  background:
+    radial-gradient(140% 90% at 0% 0%, var(--glass-sheen), transparent 45%),
+    linear-gradient(160deg, var(--glass-top), var(--glass-bottom));
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    inset 0 -1px 0 0 var(--glass-lowlight),
+    inset 0 0 0 0.5px var(--glass-hairline),
+    var(--glass-shadow);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+}
+
+/* Opaque card surface for 2D pages. */
+/* Card surface for 2D pages: light liquid glass over the page aurora. */
+@utility surface {
+  background: var(--surface-fill);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    var(--shadow-xs);
+  backdrop-filter: blur(16px) saturate(1.5);
+  -webkit-backdrop-filter: blur(16px) saturate(1.5);
+}
+
+/* Popovers, menus, dialogs, sheets: denser glass for legibility. */
+@utility glass-pop {
+  background:
+    radial-gradient(140% 90% at 0% 0%, var(--glass-sheen), transparent 45%),
+    color-mix(in oklch, var(--popover) 88%, transparent);
+  border: 1px solid var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 0 var(--glass-highlight),
+    0 24px 60px -20px oklch(0.2 0.05 270 / 0.35);
+  backdrop-filter: blur(28px) saturate(1.6);
+  -webkit-backdrop-filter: blur(28px) saturate(1.6);
+}
+
+@utility text-gradient {
+  background: var(--brand-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Hover elevation for interactive cards. */
+@utility lift {
+  transition:
+    transform 0.2s var(--ease-out),
+    box-shadow 0.2s var(--ease-out),
+    border-color 0.2s var(--ease-out);
+  &:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility eyebrow {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}

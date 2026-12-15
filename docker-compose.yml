@@ -1,0 +1,37 @@
+# Local stack: Postgres 16 + API + web.
+#   docker compose up -d --build
+#   pnpm db:migrate && pnpm db:seed      # from the host, against the compose Postgres
+# If a local Postgres already uses 5432, run with POSTGRES_PORT=5433 and point DATABASE_URL at it.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: officeview
+      POSTGRES_PASSWORD: officeview
+      POSTGRES_DB: officeview
+    ports: ['${POSTGRES_PORT:-5432}:5432']
+    volumes: ['pgdata:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U officeview']
+      interval: 5s
+      retries: 10
+
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://officeview:officeview@postgres:5432/officeview
+      CORS_ORIGIN: http://localhost:5173
+    ports: ['3000:3000']
+    depends_on: { postgres: { condition: service_healthy } }
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args: { VITE_API_URL: http://localhost:3000 }
+    ports: ['5173:80']
+    depends_on: [api]
+
+volumes:
+  pgdata:

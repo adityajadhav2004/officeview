@@ -1,0 +1,151 @@
+{
+  "enabled": true,
+  "comment": "Office environment (isometric office). layout.* is extracted by scripts/optimize-office.mjs in model space; edit seats/poi by hand if needed. rooms[] are walled rooms entered through their door (measured from the model's Door_Group nodes).",
+  "scale": 1,
+  "position": [
+    0,
+    0,
+    0
+  ],
+  "rotationY": 0,
+  "hideGeneratedRoom": true,
+  "showGeneratedDesks": false,
+  "layout": {
+    "bounds": {
+      "minX": -10.09,
+      "maxX": 0.01,
+      "minZ": -0.12,
+      "maxZ": 10
+    },
+    "seats": [
+      {
+        "name": "Desk.010_247",
+        "x": -5.2,
+        "z": 3.35,
+        "facing": 1.91
+      },
+      {
+        "name": "Desk.002_257",
+        "x": -4.2,
+        "z": 5.27,
+        "facing": -2.46
+      },
+      {
+        "name": "Desk.003_266",
+        "x": -7.48,
+        "z": 5.03,
+        "facing": -2.45
+      },
+      {
+        "name": "Desk.004_275",
+        "x": -8.11,
+        "z": 3.42,
+        "facing": 1.92
+      },
+      {
+        "name": "Desk.005_284",
+        "x": -6.51,
+        "z": 3.92,
+        "facing": -1.62
+      },
+      {
+        "name": "Desk.006_293",
+        "x": -4.99,
+        "z": 0.46,
+        "facing": 1.42
+      },
+      {
+        "name": "Desk.014_302",
+        "x": -3.69,
+        "z": 0.89,
+        "facing": -0.78
+      },
+      {
+        "name": "Desk.015_311",
+        "x": -2.25,
+        "z": 1.4,
+        "facing": 1.53
+      },
+      {
+        "name": "Desk.016_320",
+        "x": -0.71,
+        "z": 0.93,
+        "facing": 0.5
+      },
+      {
+        "name": "Desk.017_329",
+        "x": -1.13,
+        "z": 2.35,
+        "facing": 3.1
+      },
+      {
+        "name": "Desk.019_434",
+        "x": -8.34,
+        "z": 0.42,
+        "facing": 0.24
+      }
+    ],
+    "poi": {
+      "coffee": {
+        "name": "water despencer_9",
+        "label": "Coffee",
+        "x": -9.77,
+        "z": 3.27
+      },
+      "meeting": {
+        "name": "Meeting table_490",
+        "label": "Meeting table",
+        "x": -7.58,
+        "z": 8.63
+      },
+      "lounge": {
+        "name": "couch1_207",
+        "label": "Lounge",
+        "x": -0.31,
+        "z": 6.77
+      },
+      "reception": {
+        "name": "Reception_4",
+        "label": "Reception",
+        "x": -0.93,
+        "z": 4.88
+      }
+    }
+  },
+  "robotHeight": 1.15,
+  "rooms": [
+    {
+      "name": "Meeting room",
+      "minX": -10,
+      "maxX": -5.45,
+      "minZ": 7.0,
+      "maxZ": 10,
+      "door": {
+        "x": -5.95,
+        "z": 7.0
+      }
+    },
+    {
+      "name": "Private office",
+      "minX": -10,
+      "maxX": -6.35,
+      "minZ": 0,
+      "maxZ": 1.75,
+      "door": {
+        "x": -7.76,
+        "z": 1.76
+      }
+    },
+    {
+      "name": "CEO office",
+      "minX": -5.4,
+      "maxX": -2.7,
+      "minZ": 7.0,
+      "maxZ": 10,
+      "door": {
+        "x": -4.95,
+        "z": 7.0
+      }
+    }
+  ]
+}
