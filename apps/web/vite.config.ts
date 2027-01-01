@@ -22,17 +22,6 @@ export default defineConfig({
     chunkSizeWarningLimit: 1200,
     target: 'es2022',
     cssCodeSplit: true,
-    rollupOptions: {
-      output: {
-        // Split heavy vendors so they cache independently and load in parallel.
-        manualChunks(id: string) {
-          if (!id.includes('node_modules')) return;
-          if (id.includes('/three/')) return 'three';
-          if (id.includes('@tresjs')) return 'tres';
-          if (id.includes('@unovis')) return 'charts';
-        },
-      },
-    },
   },
   test: { environment: 'jsdom', include: ['src/**/*.spec.ts'] },
 });

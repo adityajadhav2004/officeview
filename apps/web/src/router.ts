@@ -16,7 +16,8 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     component: () => import('@/components/AppLayout.vue'),
     children: [
-      { path: '', redirect: () => useAuthStore().home },
+      // Not `redirect`: that runs before the guard below has loaded the user.
+      { path: '', component: { render: () => null }, beforeEnter: () => useAuthStore().home },
       {
         path: 'office',
         component: () => import('@/views/OfficeView.vue'),

@@ -84,3 +84,19 @@ export async function unwrap<T>(
   }
   return data as T;
 }
+
+export const PAGE_SIZE = 500;
+
+/**
+ * Loads every page of a list endpoint.
+ * shortcut: holds all rows in memory; page in the UI once a list passes a few thousand.
+ */
+export async function fetchAll<T>(page: (offset: number) => Promise<T[]>): Promise<T[]> {
+  const rows: T[] = [];
+  let batch: T[];
+  do {
+    batch = await page(rows.length);
+    rows.push(...batch);
+  } while (batch.length === PAGE_SIZE);
+  return rows;
+}

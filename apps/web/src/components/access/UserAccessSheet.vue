@@ -47,6 +47,7 @@ const customScope = ref(false);
 const scope = ref<Scope>('OWN');
 const customPerms = ref(false);
 const perms = ref<Permission[]>([]);
+const disabled = ref(false);
 
 watch(
   () => props.user,
@@ -58,6 +59,7 @@ watch(
     scope.value = u.effectiveScope;
     customPerms.value = u.permissions !== null;
     perms.value = [...u.effectivePermissions];
+    disabled.value = u.disabled;
   },
   { immediate: true },
 );
@@ -83,6 +85,7 @@ async function submit() {
     id: props.user.id,
     body: {
       role: role.value,
+      disabled: disabled.value,
       scope: customScope.value ? scope.value : null,
       permissions: customPerms.value ? perms.value : null,
       ...(props.user.employeeId
@@ -216,6 +219,22 @@ async function submit() {
               You can't remove your own users.manage permission.
             </p>
           </section>
+
+          <label class="surface flex cursor-pointer items-start gap-3 rounded-xl px-4 py-3">
+            <Checkbox
+              class="mt-0.5"
+              :model-value="disabled"
+              :disabled="isSelf"
+              data-testid="disable-user"
+              @update:model-value="(v) => (disabled = !!v)"
+            />
+            <span>
+              <span class="block text-[13px] font-medium">Block sign-in</span>
+              <span class="block text-[12px] text-muted-foreground"
+                >For people who left. Their records stay.</span
+              >
+            </span>
+          </label>
         </div>
 
         <SheetFooter class="border-t p-4">

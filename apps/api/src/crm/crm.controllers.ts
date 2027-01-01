@@ -19,7 +19,7 @@ import {
   ApiOkResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { CurrentUser } from '../common/decorators';
+import { CurrentUser, RequirePermission } from '../common/decorators';
 import { AuthUser } from '../common/auth-user';
 import { ErrorResponseDto } from '../common/error.dto';
 import { Activity, Company, Contact, Deal, Task } from '../database/entities';
@@ -77,10 +77,11 @@ export class CompaniesController {
   ) {
     return this.crm.update('companies', u, id, { ...dto }) as Promise<Company>;
   }
-  @Delete(':id') @HttpCode(204) @ApiNoContentResponse() remove(
-    @CurrentUser() u: AuthUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  @Delete(':id')
+  @RequirePermission('crm.delete')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  remove(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.crm.remove('companies', u, id);
   }
 }
@@ -117,10 +118,11 @@ export class ContactsController {
   ) {
     return this.crm.update('contacts', u, id, { ...dto }) as Promise<Contact>;
   }
-  @Delete(':id') @HttpCode(204) @ApiNoContentResponse() remove(
-    @CurrentUser() u: AuthUser,
-    @Param('id', ParseUUIDPipe) id: string,
-  ) {
+  @Delete(':id')
+  @RequirePermission('crm.delete')
+  @HttpCode(204)
+  @ApiNoContentResponse()
+  remove(@CurrentUser() u: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
     return this.crm.remove('contacts', u, id);
   }
 }

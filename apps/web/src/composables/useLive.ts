@@ -3,7 +3,7 @@ import { io, type Socket } from 'socket.io-client';
 import { useQueryClient } from '@tanstack/vue-query';
 import { toast } from 'vue-sonner';
 import { SOCKET_EVENTS } from '@officeview/shared';
-import { API_URL, tokenStore } from '@/api/client';
+import { api, API_URL, tokenStore } from '@/api/client';
 import type { LiveStatus } from '@/api/types';
 
 /** Live presence pushed over socket.io; overrides the status in the /office payload. */
@@ -26,7 +26,18 @@ export function useLive() {
       transports: ['websocket'],
     });
     socket.on('connect', () => (liveConnected.value = true));
-    socket.on('disconnect', () => (liveConnected.value = false));
+    socket.on('disconnect', (reason) => {
+      liveConnected.value = false;
+      // socket.io does not retry when the server closes the socket (expired token, access changed).
+      // /auth/me refreshes the token, or signs the user out if they no longer have access.
+      if (reason !== 'io server disconnect') return;
+      setTimeout(() => {
+        void api
+          .GET('/auth/me')
+          .catch(() => undefined)
+          .then(() => socket?.connect());
+      }, 2000);
+    });
     socket.on(SOCKET_EVENTS.status, (e: { employeeId: string; status: LiveStatus }) => {
       if (liveStatus.get(e.employeeId) !== e.status) {
         liveFeed.value = [

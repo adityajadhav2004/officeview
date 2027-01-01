@@ -97,6 +97,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
+        /** Change role / view scope / permissions / department. null resets scope or permissions to the role default. */
         patch: operations["Users_update"];
         trace?: never;
     };
@@ -107,6 +108,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Departments the caller can see (ALL scope: every one; otherwise their own). */
         get: operations["Departments_list"];
         put?: never;
         post: operations["Departments_create"];
@@ -139,6 +141,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Employees visible to the caller (CEO: all, MANAGER: self + reports, EMPLOYEE: self). */
         get: operations["Employees_list"];
         put?: never;
         post?: never;
@@ -171,6 +174,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Everyone can read the standards they are measured against. */
         get: operations["Standards_get"];
         put: operations["Standards_update"];
         post?: never;
@@ -203,6 +207,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** Visible employees with desk position, live status, score and trend vs the previous equal-length period. */
         get: operations["Office_get"];
         put?: never;
         post?: never;
@@ -397,6 +402,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
+        /** AI performance analysis against the CEO's standards. Cached per (employee, period, standards); rate-limited. */
         post: operations["Analysis_analyse"];
         delete?: never;
         options?: never;
@@ -433,7 +439,7 @@ export interface components {
              */
             scope: "OWN" | "TEAM" | "DEPARTMENT" | "ALL";
             /** @description Effective permissions. */
-            permissions: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage")[];
+            permissions: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage" | "crm.delete")[];
             id: string;
             email: string;
             name: string;
@@ -458,10 +464,10 @@ export interface components {
              */
             scope: "OWN" | "TEAM" | "DEPARTMENT" | "ALL" | null;
             /** @description Per-user override, null = role default. */
-            permissions: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage")[] | null;
+            permissions: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage" | "crm.delete")[] | null;
             /** @enum {string} */
             effectiveScope: "OWN" | "TEAM" | "DEPARTMENT" | "ALL";
-            effectivePermissions: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage")[];
+            effectivePermissions: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage" | "crm.delete")[];
             id: string;
             email: string;
             name: string;
@@ -474,11 +480,12 @@ export interface components {
             team: string | null;
             /** Format: date-time */
             createdAt: string;
+            disabled: boolean;
         };
         CreateUserDto: {
             /** @enum {string|null} */
             scope?: "OWN" | "TEAM" | "DEPARTMENT" | "ALL" | null;
-            permissions?: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage")[] | null;
+            permissions?: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage" | "crm.delete")[] | null;
             name: string;
             /** Format: email */
             email: string;
@@ -496,10 +503,12 @@ export interface components {
         UpdateUserDto: {
             /** @enum {string|null} */
             scope?: "OWN" | "TEAM" | "DEPARTMENT" | "ALL" | null;
-            permissions?: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage")[] | null;
+            permissions?: ("office.view" | "analysis.run" | "standards.edit" | "audit.view" | "users.manage" | "departments.manage" | "crm.delete")[] | null;
             name?: string;
             /** @enum {string} */
             role?: "CEO" | "ADMIN" | "MANAGER" | "EMPLOYEE";
+            /** @description true = the person can no longer sign in */
+            disabled?: boolean;
             /** Format: uuid */
             departmentId?: string | null;
             title?: string;

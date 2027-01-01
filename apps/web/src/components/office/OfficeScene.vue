@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { TresCanvas } from '@tresjs/core';
 import OfficeContents, { type SceneDepartment, type SceneEmployee } from './OfficeContents.vue';
-import { activityLabels, environment, officeLabels, screenLabels } from './sceneState';
+import { activityLabels, officeLabels, screenLabels } from './sceneState';
 import { useQuality } from '@/composables/useQuality';
 import { useSelection } from '@/composables/useSelection';
 import { useCameraFly } from '@/composables/useCameraFly';

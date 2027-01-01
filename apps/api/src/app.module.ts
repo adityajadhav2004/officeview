@@ -7,7 +7,7 @@ import { CacheModule } from '@nestjs/cache-manager';
 import { validateEnv, Env } from './config/env';
 import { typeormOptions } from './database/typeorm-options';
 import { HttpExceptionFilter } from './common/http-exception.filter';
-import { JwtAuthGuard, PermissionsGuard, RolesGuard } from './auth/guards';
+import { JwtAuthGuard, PermissionsGuard } from './auth/guards';
 import { AuthModule } from './auth/auth.module';
 import { AccessModule } from './access/access.module';
 import { UsersModule } from './users/users.module';
@@ -52,7 +52,6 @@ import { HealthController } from './health/health.controller';
   providers: [
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },
-    { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
     { provide: APP_FILTER, useClass: HttpExceptionFilter },
   ],

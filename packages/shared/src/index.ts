@@ -47,6 +47,7 @@ export const PERMISSIONS = {
   'audit.view': 'Read the audit log',
   'users.manage': 'Create users and set their role, department, view and permissions',
   'departments.manage': 'Create and edit departments',
+  'crm.delete': 'Delete companies and contacts (a company takes its deals with it)',
 } as const;
 export type Permission = keyof typeof PERMISSIONS;
 export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as Permission[];
@@ -55,7 +56,7 @@ export const PERMISSION_KEYS = Object.keys(PERMISSIONS) as Permission[];
 export const ROLE_DEFAULTS: Record<RoleKey, { scope: Scope; permissions: Permission[] }> = {
   CEO: {
     scope: 'ALL',
-    permissions: ['office.view', 'analysis.run', 'standards.edit', 'audit.view'],
+    permissions: ['office.view', 'analysis.run', 'standards.edit', 'audit.view', 'crm.delete'],
   },
   ADMIN: { scope: 'ALL', permissions: [...PERMISSION_KEYS] },
   MANAGER: { scope: 'TEAM', permissions: ['office.view', 'analysis.run'] },

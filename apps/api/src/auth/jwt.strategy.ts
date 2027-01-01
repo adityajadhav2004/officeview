@@ -30,7 +30,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (p.typ !== 'access') throw new UnauthorizedException();
     const [row] = (await this.db.query(
       `SELECT u.role, u.scope, u.permissions, u."organizationId", e.id AS "employeeId", e."departmentId"
-       FROM users u LEFT JOIN employees e ON e."userId" = u.id WHERE u.id = $1`,
+       FROM users u LEFT JOIN employees e ON e."userId" = u.id WHERE u.id = $1 AND NOT u.disabled`,
       [p.sub],
     )) as {
       role: Role;
@@ -40,7 +40,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       employeeId: string | null;
       departmentId: string | null;
     }[];
-    if (!row) throw new UnauthorizedException('User no longer exists');
+    if (!row) throw new UnauthorizedException('User no longer has access');
     const access = effectiveAccess({
       role: row.role as RoleKey,
       scope: row.scope,

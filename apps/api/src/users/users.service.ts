@@ -11,6 +11,7 @@ import { effectiveAccess, type Permission, type RoleKey, type Scope } from '@off
 import { Department, Desk, Employee, Role, User } from '../database/entities';
 import { AuthUser } from '../common/auth-user';
 import { AuditService } from '../audit/audit.service';
+import { LiveGateway } from '../live/live.gateway';
 import { CreateUserDto, UpdateUserDto, UserAccessDto } from './users.dto';
 
 @Injectable()
@@ -18,11 +19,12 @@ export class UsersService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly audit: AuditService,
+    private readonly live: LiveGateway,
   ) {}
 
   async list(organizationId: string, id?: string): Promise<UserAccessDto[]> {
     const rows: Record<string, unknown>[] = await this.db.query(
-      `SELECT u.id, u.email, u.name, u.role, u.scope, u.permissions, u."createdAt",
+      `SELECT u.id, u.email, u.name, u.role, u.scope, u.permissions, u."createdAt", u.disabled,
               e.id AS "employeeId", e."departmentId", d.name AS "departmentName", e.title, e.team
        FROM users u
        LEFT JOIN employees e ON e."userId" = u.id
@@ -52,6 +54,7 @@ export class UsersService {
         title: (r.title as string | null) ?? null,
         team: (r.team as string | null) ?? null,
         createdAt: r.createdAt as Date,
+        disabled: Boolean(r.disabled),
       };
     });
   }
@@ -121,14 +124,20 @@ export class UsersService {
       )
     )
       throw new BadRequestException('You cannot remove your own users.manage permission');
+    if (actor.userId === id && dto.disabled)
+      throw new BadRequestException('You cannot disable your own account');
 
     await this.db.transaction(async (tx) => {
-      await tx
-        .getRepository(User)
-        .update(
-          { id, organizationId: org },
-          { role, scope, permissions, ...(dto.name ? { name: dto.name } : {}) },
-        );
+      await tx.getRepository(User).update(
+        { id, organizationId: org },
+        {
+          role,
+          scope,
+          permissions,
+          disabled: dto.disabled ?? before.disabled,
+          ...(dto.name ? { name: dto.name } : {}),
+        },
+      );
       if (before.employeeId && (dto.departmentId !== undefined || dto.title || dto.team)) {
         if (
           dto.departmentId &&
@@ -147,6 +156,7 @@ export class UsersService {
         );
       }
     });
+    this.live.dropUser(id); // reconnects with the new access, or not at all
     await this.audit.log(actor, 'USER_ACCESS_CHANGED', before.employeeId);
     const [after] = await this.list(org, id);
     return after!;

@@ -138,6 +138,7 @@ export class CrmService {
     }
     return qb
       .orderBy(s.order, kind === 'companies' || kind === 'contacts' ? 'ASC' : 'DESC')
+      .addOrderBy(`${s.alias}.id`) // ties must not move between pages
       .take(page.limit ?? 100)
       .skip(page.offset ?? 0)
       .getMany();
@@ -178,6 +179,7 @@ export class CrmService {
       data[s.ownerColumn] = await this.resolveOwner(user, dto[s.ownerColumn] as string);
     if (kind === 'deals' && dto.stage && dto.stage !== existing.stage) applyDealClose(data);
     if (kind === 'tasks' && 'doneAt' in dto) data.verifiedAt = null; // re-done or reopened work needs a fresh check
+    if (kind === 'tasks') this.assertTaskChange(user, existing as Task, data);
     await this.assertRefs(user, data);
     await this.db.getRepository(s.entity).update({ id, organizationId: user.organizationId }, data);
     const updated = await this.get(kind, user, id);
@@ -206,10 +208,26 @@ export class CrmService {
   }
 
   async remove(kind: CrmKind, user: AuthUser, id: string) {
-    await this.get(kind, user, id);
+    const row = await this.get(kind, user, id);
+    if (kind === 'tasks' && !canManageTask(user, row as Task))
+      throw new ForbiddenException('Only the person who created the task can delete it');
     await this.db
       .getRepository(SPECS[kind].entity)
       .delete({ id, organizationId: user.organizationId });
+  }
+
+  /** Only the maker decides who does a task, who checks it and when it is due. */
+  private assertTaskChange(user: AuthUser, task: Task, data: Record<string, unknown>) {
+    const { employeeId = task.employeeId, checkerId = task.checkerId, dueAt } = data;
+    const changed =
+      employeeId !== task.employeeId ||
+      checkerId !== task.checkerId ||
+      (dueAt !== undefined && new Date(dueAt as string).getTime() !== task.dueAt.getTime());
+    if (!changed) return;
+    if (!canManageTask(user, task))
+      throw new ForbiddenException('Only the person who created the task can change that');
+    if (checkerId && checkerId === employeeId)
+      throw new BadRequestException('The checker must be someone other than the assignee');
   }
 
   private async resolveOwner(user: AuthUser, requested: string | undefined): Promise<string> {
@@ -245,6 +263,9 @@ export class CrmService {
     }
   }
 }
+
+const canManageTask = (user: AuthUser, task: Task) =>
+  task.createdById === user.userId || user.scope === 'ALL';
 
 function applyDealClose(data: Record<string, unknown>) {
   if (data.stage === DealStage.WON || data.stage === DealStage.LOST) data.closedAt = new Date();

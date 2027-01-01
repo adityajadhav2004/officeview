@@ -3,6 +3,7 @@ import { Transform } from 'class-transformer';
 import {
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsEmail,
   IsEnum,
   IsIn,
@@ -15,6 +16,7 @@ import {
 } from 'class-validator';
 import { PERMISSION_KEYS, SCOPES, type Permission, type Scope } from '@officeview/shared';
 import { Role } from '../database/entities';
+import { IsOmittable } from '../common/decorators';
 
 export class UserAccessDto {
   id: string;
@@ -34,6 +36,7 @@ export class UserAccessDto {
   title: string | null;
   team: string | null;
   createdAt: Date;
+  disabled: boolean;
 }
 
 export class CreateUserDto {
@@ -62,6 +65,8 @@ export class CreateUserDto {
 export class UpdateUserDto {
   @IsOptional() @IsString() @MinLength(2) @MaxLength(80) name?: string;
   @IsOptional() @IsEnum(Role) role?: Role;
+  /** true = the person can no longer sign in */
+  @IsOmittable() @IsBoolean() disabled?: boolean;
   @ApiProperty({ enum: SCOPES, required: false, nullable: true })
   @ValidateIf((_, v) => v !== null)
   @IsOptional()

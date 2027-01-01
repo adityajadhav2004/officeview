@@ -13,7 +13,7 @@ export const envSchema = z.object({
   ANTHROPIC_MODEL: z.string().default('claude-opus-5-5'),
   LIVE_SIMULATOR: z
     .string()
-    .default('true')
+    .default('false')
     .transform((v) => v === 'true'),
 });
 

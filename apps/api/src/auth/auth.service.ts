@@ -29,10 +29,10 @@ export class AuthService {
   async login(email: string, password: string): Promise<TokensDto> {
     const user = await this.users
       .createQueryBuilder('u')
-      .addSelect('u.passwordHash')
+      .addSelect(['u.passwordHash', 'u.disabled'])
       .where('lower(u.email) = lower(:email)', { email })
       .getOne();
-    if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+    if (!user || !(await bcrypt.compare(password, user.passwordHash)) || user.disabled) {
       throw new UnauthorizedException('Invalid email or password');
     }
     return this.issue(user);
@@ -48,7 +48,7 @@ export class AuthService {
       throw new UnauthorizedException('Invalid refresh token');
     }
     if (payload.typ !== 'refresh') throw new UnauthorizedException('Invalid refresh token');
-    const user = await this.users.findOneBy({ id: payload.sub });
+    const user = await this.users.findOneBy({ id: payload.sub, disabled: false });
     if (!user) throw new UnauthorizedException('Invalid refresh token');
     return this.issue(user);
   }

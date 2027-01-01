@@ -43,7 +43,7 @@ const people = computed(() =>
     .filter((e) => e.name.toLowerCase().includes(q.value.toLowerCase()))
     .slice(0, 5),
 );
-const pages = computed(() => navFor(auth.can));
+const pages = computed(() => navFor(auth.can, !!auth.user?.employeeId));
 watch(open, (o) => !o && (term.value = ''));
 
 function go(path: string) {

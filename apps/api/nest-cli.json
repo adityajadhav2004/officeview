@@ -4,14 +4,15 @@
   "sourceRoot": "src",
   "compilerOptions": {
     "deleteOutDir": true,
-    "builder": "tsc",
+    "builder": "swc",
+    "typeCheck": true,
     "plugins": [
       {
         "name": "@nestjs/swagger",
         "options": {
           "introspectComments": true,
           "classValidatorShim": true,
-          "dtoFileNameSuffix": [".dto.ts", "entities.ts", ".service.ts", ".controller.ts"]
+          "dtoFileNameSuffix": [".dto.ts", "entities.ts"]
         }
       }
     ]

@@ -4,6 +4,7 @@ pnpm-lock.yaml
 apps/web/src/api/schema.d.ts
 apps/web/src/components/ui
 apps/api/openapi.json
+apps/api/src/metadata.ts
 apps/web/public/models
 apps/web/test-results
 apps/web/playwright-report

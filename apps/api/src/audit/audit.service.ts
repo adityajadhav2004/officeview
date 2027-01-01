@@ -3,6 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { AuditLog } from '../database/entities';
 import { AuthUser } from '../common/auth-user';
+import { AuditEntryDto } from './audit.dto';
 
 @Injectable()
 export class AuditService {
@@ -36,14 +37,4 @@ export class AuditService {
       .offset(offset)
       .getRawMany<AuditEntryDto>();
   }
-}
-
-export class AuditEntryDto {
-  id: string;
-  action: string;
-  createdAt: Date;
-  targetEmployeeId: string | null;
-  actorName: string;
-  actorEmail: string;
-  targetName: string | null;
 }

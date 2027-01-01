@@ -273,6 +273,7 @@
             "bearer": []
           }
         ],
+        "summary": "Change role / view scope / permissions / department. null resets scope or permissions to the role default.",
         "tags": [
           "users"
         ]
@@ -302,6 +303,7 @@
             "bearer": []
           }
         ],
+        "summary": "Departments the caller can see (ALL scope: every one; otherwise their own).",
         "tags": [
           "departments"
         ]
@@ -430,6 +432,7 @@
             "bearer": []
           }
         ],
+        "summary": "Employees visible to the caller (CEO: all, MANAGER: self + reports, EMPLOYEE: self).",
         "tags": [
           "employees"
         ]
@@ -529,6 +532,7 @@
             "bearer": []
           }
         ],
+        "summary": "Everyone can read the standards they are measured against.",
         "tags": [
           "standards"
         ]
@@ -687,6 +691,7 @@
             "bearer": []
           }
         ],
+        "summary": "Visible employees with desk position, live status, score and trend vs the previous equal-length period.",
         "tags": [
           "office"
         ]
@@ -2413,6 +2418,7 @@
             "bearer": []
           }
         ],
+        "summary": "AI performance analysis against the CEO's standards. Cached per (employee, period, standards); rate-limited.",
         "tags": [
           "analysis"
         ]
@@ -2525,7 +2531,8 @@
                 "standards.edit",
                 "audit.view",
                 "users.manage",
-                "departments.manage"
+                "departments.manage",
+                "crm.delete"
               ]
             }
           },
@@ -2627,7 +2634,8 @@
                 "standards.edit",
                 "audit.view",
                 "users.manage",
-                "departments.manage"
+                "departments.manage",
+                "crm.delete"
               ]
             }
           },
@@ -2650,7 +2658,8 @@
                 "standards.edit",
                 "audit.view",
                 "users.manage",
-                "departments.manage"
+                "departments.manage",
+                "crm.delete"
               ]
             }
           },
@@ -2695,6 +2704,9 @@
           "createdAt": {
             "format": "date-time",
             "type": "string"
+          },
+          "disabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -2711,7 +2723,8 @@
           "departmentName",
           "title",
           "team",
-          "createdAt"
+          "createdAt",
+          "disabled"
         ]
       },
       "CreateUserDto": {
@@ -2739,7 +2752,8 @@
                 "standards.edit",
                 "audit.view",
                 "users.manage",
-                "departments.manage"
+                "departments.manage",
+                "crm.delete"
               ]
             }
           },
@@ -2816,7 +2830,8 @@
                 "standards.edit",
                 "audit.view",
                 "users.manage",
-                "departments.manage"
+                "departments.manage",
+                "crm.delete"
               ]
             }
           },
@@ -2833,6 +2848,10 @@
               "MANAGER",
               "EMPLOYEE"
             ]
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "true = the person can no longer sign in"
           },
           "departmentId": {
             "type": "string",

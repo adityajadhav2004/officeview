@@ -4,7 +4,8 @@ import { CurrentUser, RequirePermission } from '../common/decorators';
 import { AuthUser } from '../common/auth-user';
 import { ErrorResponseDto } from '../common/error.dto';
 import { PageQueryDto } from '../crm/crm.dto';
-import { AuditEntryDto, AuditService } from './audit.service';
+import { AuditService } from './audit.service';
+import { AuditEntryDto } from './audit.dto';
 
 @ApiTags('audit')
 @ApiBearerAuth()

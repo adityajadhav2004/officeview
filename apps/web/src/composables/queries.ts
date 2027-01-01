@@ -1,7 +1,7 @@
 import { computed, type MaybeRefOrGetter, toValue } from 'vue';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/vue-query';
 import { toast } from 'vue-sonner';
-import { api, unwrap } from '@/api/client';
+import { api, fetchAll, PAGE_SIZE, unwrap } from '@/api/client';
 import type {
   CreateDeal,
   CreateDepartment,
@@ -92,7 +92,13 @@ export function useDeals(
   return useQuery({
     queryKey: computed(() => ['deals', toValue(filter)]),
     queryFn: () =>
-      unwrap(api.GET('/deals', { params: { query: { limit: 500, ...toValue(filter) } } })),
+      fetchAll((offset) =>
+        unwrap(
+          api.GET('/deals', {
+            params: { query: { limit: PAGE_SIZE, offset, ...toValue(filter) } },
+          }),
+        ),
+      ),
     placeholderData: keepPreviousData,
   });
 }
@@ -156,7 +162,13 @@ export function useContacts(filter: MaybeRefOrGetter<{ q?: string; companyId?: s
   return useQuery({
     queryKey: computed(() => ['contacts', toValue(filter)]),
     queryFn: () =>
-      unwrap(api.GET('/contacts', { params: { query: { limit: 500, ...toValue(filter) } } })),
+      fetchAll((offset) =>
+        unwrap(
+          api.GET('/contacts', {
+            params: { query: { limit: PAGE_SIZE, offset, ...toValue(filter) } },
+          }),
+        ),
+      ),
     placeholderData: keepPreviousData,
   });
 }
@@ -165,8 +177,12 @@ export function useCompanies(q: MaybeRefOrGetter<string> = '') {
   return useQuery({
     queryKey: computed(() => ['companies', toValue(q)]),
     queryFn: () =>
-      unwrap(
-        api.GET('/companies', { params: { query: { limit: 500, q: toValue(q) || undefined } } }),
+      fetchAll((offset) =>
+        unwrap(
+          api.GET('/companies', {
+            params: { query: { limit: PAGE_SIZE, offset, q: toValue(q) || undefined } },
+          }),
+        ),
       ),
     placeholderData: keepPreviousData,
   });
@@ -193,7 +209,10 @@ export function useActivities(q: MaybeRefOrGetter<string> = '') {
 export function useTasks() {
   return useQuery({
     queryKey: ['tasks'],
-    queryFn: () => unwrap(api.GET('/tasks', { params: { query: { limit: 300 } } })),
+    queryFn: () =>
+      fetchAll((offset) =>
+        unwrap(api.GET('/tasks', { params: { query: { limit: PAGE_SIZE, offset } } })),
+      ),
   });
 }
 

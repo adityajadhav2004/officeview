@@ -15,7 +15,7 @@ onUnmounted(live.disconnect);
 
 const immersive = computed(() => route.path === '/office');
 const zenOn = computed(() => immersive.value && zen.value);
-const nav = computed(() => navFor(auth.can));
+const nav = computed(() => navFor(auth.can, !!auth.user?.employeeId));
 </script>
 
 <template>

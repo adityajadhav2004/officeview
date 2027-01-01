@@ -16,6 +16,7 @@ import {
   Min,
 } from 'class-validator';
 import { ActivityType, DealStage } from '../database/entities';
+import { IsOmittable } from '../common/decorators';
 
 export class PageQueryDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(500) limit?: number;
@@ -43,7 +44,9 @@ export class CreateCompanyDto {
   @IsString() @MaxLength(100) industry: string;
   @IsOptional() @IsUrl() website?: string | null;
 }
-export class UpdateCompanyDto extends PartialType(CreateCompanyDto) {}
+export class UpdateCompanyDto extends PartialType(CreateCompanyDto, {
+  skipNullProperties: false,
+}) {}
 
 export class CreateContactDto {
   @IsUUID() companyId: string;
@@ -52,32 +55,36 @@ export class CreateContactDto {
   @IsOptional() @IsString() @MaxLength(50) phone?: string | null;
   @IsOptional() @IsDateString() lastContactedAt?: string | null;
 }
-export class UpdateContactDto extends PartialType(CreateContactDto) {}
+export class UpdateContactDto extends PartialType(CreateContactDto, {
+  skipNullProperties: false,
+}) {}
 
 export class CreateDealDto {
   @IsUUID() companyId: string;
   /** Defaults to the caller. EMPLOYEEs can only own their own deals. */
-  @IsOptional() @IsUUID() ownerId?: string;
+  @IsOmittable() @IsUUID() ownerId?: string;
   @IsString() @MaxLength(200) title: string;
-  @IsOptional() @IsEnum(DealStage) stage?: DealStage;
+  @IsOmittable() @IsEnum(DealStage) stage?: DealStage;
   @IsNumber() @Min(0) value: number;
 }
-export class UpdateDealDto extends PartialType(CreateDealDto) {}
+export class UpdateDealDto extends PartialType(CreateDealDto, { skipNullProperties: false }) {}
 
 export class CreateActivityDto {
-  @IsOptional() @IsUUID() employeeId?: string;
+  @IsOmittable() @IsUUID() employeeId?: string;
   @IsOptional() @IsUUID() dealId?: string | null;
   @IsOptional() @IsUUID() contactId?: string | null;
   @IsEnum(ActivityType) type: ActivityType;
   @IsDateString() occurredAt: string;
-  @IsOptional() @IsInt() @Min(0) durationSec?: number;
-  @IsOptional() @IsString() @MaxLength(500) outcome?: string;
+  @IsOmittable() @IsInt() @Min(0) durationSec?: number;
+  @IsOmittable() @IsString() @MaxLength(500) outcome?: string;
   @IsOptional() @IsInt() @Min(0) responseTimeMinutes?: number | null;
 }
-export class UpdateActivityDto extends PartialType(CreateActivityDto) {}
+export class UpdateActivityDto extends PartialType(CreateActivityDto, {
+  skipNullProperties: false,
+}) {}
 
 export class CreateTaskDto {
-  @IsOptional() @IsUUID() employeeId?: string;
+  @IsOmittable() @IsUUID() employeeId?: string;
   @IsOptional() @IsUUID() dealId?: string | null;
   @IsString() @MaxLength(200) title: string;
   @IsDateString() dueAt: string;
@@ -85,7 +92,7 @@ export class CreateTaskDto {
   /** Checker who verifies the work once it is done (optional; not the assignee). */
   @IsOptional() @IsUUID() checkerId?: string | null;
 }
-export class UpdateTaskDto extends PartialType(CreateTaskDto) {}
+export class UpdateTaskDto extends PartialType(CreateTaskDto, { skipNullProperties: false }) {}
 
 export class ReviewTaskDto {
   /** true = approve, false = send back to the assignee */

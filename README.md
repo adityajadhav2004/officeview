@@ -70,7 +70,7 @@ flowchart LR
     Scene --> VQ
   end
   subgraph API["apps/api (NestJS 12)"]
-    REST["REST controllers<br/>JWT + RolesGuard + EmployeeAccessGuard"]
+    REST["REST controllers<br/>JWT + PermissionsGuard + EmployeeAccessGuard"]
     Metrics["MetricsService<br/>raw SQL: FILTER, date_trunc, generate_series"]
     Score["score.ts (pure)"]
     AI["AnalysisService"]
@@ -104,7 +104,7 @@ All live in the root `.env` (see `.env.example`). Never commit `.env`.
 | `CORS_ORIGIN`        | no       | `http://localhost:5173` | Allowed web origin(s), comma-separated                     |
 | `ANTHROPIC_API_KEY`  | no       | empty                   | Enables real AI analysis. Empty = built-in offline analyst |
 | `ANTHROPIC_MODEL`    | no       | `claude-opus-5-5`       | Model used for analysis                                    |
-| `LIVE_SIMULATOR`     | no       | `true`                  | Emits fake live status changes every 3 s (demo)            |
+| `LIVE_SIMULATOR`     | no       | `false`                 | Emits fake live status changes every 5 s (demo only)       |
 | `VITE_API_URL`       | no       | `http://localhost:3000` | API URL baked into the web build                           |
 
 The API validates its env on boot (`apps/api/src/config/env.ts`) and refuses to start with a clear message if anything is wrong.

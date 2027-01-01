@@ -5,11 +5,7 @@ import { SkipThrottle } from '@nestjs/throttler';
 import { DataSource } from 'typeorm';
 import { Public } from '../common/decorators';
 import { ErrorResponseDto } from '../common/error.dto';
-
-export class HealthDto {
-  status: 'ok';
-  database: 'up';
-}
+import { HealthDto } from './health.dto';
 
 @ApiTags('health')
 @Controller('health')

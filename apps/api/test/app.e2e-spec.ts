@@ -1,10 +1,13 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
+import { io } from 'socket.io-client';
+import { SOCKET_EVENTS } from '@officeview/shared';
 import type { App } from 'supertest/types';
 
 describe('OfficeView API (e2e, real Postgres)', () => {
   let app: INestApplication<App>;
+  let LiveGateway: typeof import('../src/live/live.gateway').LiveGateway;
   const tokens: Record<string, string> = {};
   const ids: Record<string, string> = {};
   const range = { from: '2026-06-13', to: '2026-12-13' };
@@ -19,6 +22,8 @@ describe('OfficeView API (e2e, real Postgres)', () => {
     const { AppModule } = await import('../src/app.module');
     const { configureApp } = await import('../src/setup');
     const mod = await Test.createTestingModule({ imports: [AppModule] }).compile();
+    const { LiveGateway: Gateway } = await import('../src/live/live.gateway');
+    LiveGateway = Gateway;
     app = mod.createNestApplication();
     configureApp(app, 'http://localhost:5173');
     await app.init();
@@ -319,6 +324,92 @@ describe('OfficeView API (e2e, real Postgres)', () => {
           checkerId: ids.sam,
         })
         .expect(400);
+    });
+  });
+
+  describe('access holes stay closed', () => {
+    it('only crm.delete holders can delete a company', async () => {
+      const company = await http()
+        .post('/companies')
+        .set(as('sam'))
+        .send({ name: 'E2E delete me', industry: 'Test' })
+        .expect(201);
+      await http().delete(`/companies/${company.body.id}`).set(as('sam')).expect(403);
+      await http().delete(`/companies/${company.body.id}`).set(as('maya')).expect(403);
+      await http().delete(`/companies/${company.body.id}`).set(as('ceo')).expect(204);
+    });
+
+    it('an assignee cannot take over the check, move the due date or delete the task', async () => {
+      const me = await http().get('/auth/me').set(as('maya')).expect(200);
+      const task = await http()
+        .post('/tasks')
+        .set(as('maya'))
+        .send({
+          employeeId: ids.sam,
+          title: 'E2E guarded task',
+          dueAt: new Date(Date.now() + 86_400_000).toISOString(),
+          checkerId: me.body.employeeId,
+        })
+        .expect(201);
+      const url = `/tasks/${task.body.id}`;
+      for (const change of [
+        { checkerId: ids.sam },
+        { checkerId: null },
+        { dueAt: new Date(Date.now() + 9 * 86_400_000).toISOString() },
+      ])
+        await http().patch(url).set(as('sam')).send(change).expect(403);
+      await http().delete(url).set(as('sam')).expect(403);
+      // even the maker cannot make the assignee their own checker
+      await http().patch(url).set(as('maya')).send({ checkerId: ids.sam }).expect(400);
+      await http().patch(url).set(as('maya')).send({ title: null }).expect(400);
+      await http().delete(url).set(as('maya')).expect(204);
+    });
+
+    it('a blocked user loses access at once and gets it back when unblocked', async () => {
+      const login = { email: 'leaver@officeview.dev', password: 'password123' };
+      const user = await http()
+        .post('/users')
+        .set(as('ravi'))
+        .send({ ...login, name: 'Lee Leaver', role: 'EMPLOYEE' })
+        .expect(201);
+      const session = await http().post('/auth/login').send(login).expect(200);
+      const auth = { Authorization: `Bearer ${session.body.accessToken}` };
+      const block = (disabled: boolean) =>
+        http().patch(`/users/${user.body.id}`).set(as('ravi')).send({ disabled }).expect(200);
+
+      await block(true);
+      await http().get('/auth/me').set(auth).expect(401);
+      await http()
+        .post('/auth/refresh')
+        .send({ refreshToken: session.body.refreshToken })
+        .expect(401);
+      await http().post('/auth/login').send(login).expect(401);
+      await block(false);
+      await http().get('/auth/me').set(auth).expect(200);
+    });
+
+    it('status events reach only people who can see that employee', async () => {
+      await app.listen(0);
+      const url = (await app.getUrl()).replace('[::1]', 'localhost');
+      const connect = async (who: string) => {
+        const socket = io(url, { auth: { token: tokens[who] }, transports: ['websocket'] });
+        const seen: string[] = [];
+        socket.on(SOCKET_EVENTS.status, (e: { employeeId: string }) => seen.push(e.employeeId));
+        await new Promise<void>((resolve) => socket.on('connect', () => resolve()));
+        return { socket, seen };
+      };
+      const [boss, sam] = [await connect('ceo'), await connect('sam')];
+      const me = await http().get('/auth/me').set(as('ceo')).expect(200);
+      // rooms are joined after the handshake
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const live = app.get(LiveGateway);
+      live.emitStatus(me.body.organizationId, ids.maya!, 'ON_CALL');
+      live.emitStatus(me.body.organizationId, ids.sam!, 'IDLE');
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      boss.socket.close();
+      sam.socket.close();
+      expect(boss.seen).toEqual([ids.maya, ids.sam]);
+      expect(sam.seen).toEqual([ids.sam]);
     });
   });
 

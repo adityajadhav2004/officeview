@@ -41,14 +41,15 @@ export enum MetricKey {
   MAX_RESPONSE_HOURS = 'MAX_RESPONSE_HOURS',
 }
 
-abstract class Base {
+// Exported so the Swagger metadata includes the inherited columns.
+export abstract class Base {
   @PrimaryGeneratedColumn('uuid') id: string;
   @CreateDateColumn({ type: 'timestamptz' }) createdAt: Date;
   @UpdateDateColumn({ type: 'timestamptz' }) updatedAt: Date;
 }
 
 /** Every tenant-owned row carries organizationId; all queries filter on it. */
-abstract class OrgBase extends Base {
+export abstract class OrgBase extends Base {
   @Index() @Column('uuid') organizationId: string;
 }
 
@@ -69,6 +70,8 @@ export class User extends OrgBase {
   scope: ScopeKey | null;
   /** Override of the role's default permissions (keys from @officeview/shared PERMISSIONS); null = role default. */
   @Column('text', { array: true, nullable: true }) permissions: string[] | null;
+  /** Blocks sign-in and every request. */
+  @ApiHideProperty() @Column({ default: false, select: false }) disabled: boolean;
 }
 
 @Entity('departments')

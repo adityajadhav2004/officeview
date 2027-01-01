@@ -22,6 +22,7 @@ import NewDepartmentDialog from '@/components/access/NewDepartmentDialog.vue';
 import { ROLE_LABEL, SCOPE_META } from '@/components/access/access';
 import { useDepartments, useUsers } from '@/composables/queries';
 import { useAuthStore } from '@/stores/auth';
+import { PERMISSION_KEYS } from '@officeview/shared';
 import type { UserAccess } from '@/api/types';
 
 const auth = useAuthStore();
@@ -131,7 +132,14 @@ const newDept = ref(false);
               <div class="flex items-center gap-3">
                 <PersonAvatar :id="u.employeeId" :name="u.name" size="md" />
                 <div class="min-w-0">
-                  <p class="font-medium">{{ u.name }}</p>
+                  <p class="font-medium">
+                    {{ u.name }}
+                    <span
+                      v-if="u.disabled"
+                      class="ml-1 rounded bg-danger/12 px-1 text-[10px] font-medium text-danger-ink"
+                      >blocked</span
+                    >
+                  </p>
                   <p class="truncate text-[12px] text-muted-foreground">{{ u.email }}</p>
                 </div>
               </div>
@@ -158,7 +166,9 @@ const newDept = ref(false);
             </TableCell>
             <TableCell class="pr-4">
               <span class="tabular text-[13px]">{{ u.effectivePermissions.length }}</span>
-              <span class="text-[12px] text-muted-foreground"> of 6</span>
+              <span class="text-[12px] text-muted-foreground">
+                of {{ PERMISSION_KEYS.length }}</span
+              >
               <span
                 v-if="u.permissions"
                 class="ml-1 rounded bg-lavender px-1 text-[10px] font-medium text-lavender-foreground"

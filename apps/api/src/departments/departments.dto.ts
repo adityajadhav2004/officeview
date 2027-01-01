@@ -1,13 +1,6 @@
-import {
-  IsBoolean,
-  IsHexColor,
-  IsInt,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsBoolean, IsHexColor, IsInt, IsString, MaxLength, Min } from 'class-validator';
 import { PartialType } from '@nestjs/swagger';
+import { IsOmittable } from '../common/decorators';
 
 export class DepartmentDto {
   id: string;
@@ -21,9 +14,11 @@ export class DepartmentDto {
 
 export class CreateDepartmentDto {
   @IsString() @MaxLength(60) name: string;
-  @IsOptional() @IsHexColor() color?: string;
+  @IsOmittable() @IsHexColor() color?: string;
   /** Sales-style departments are scored on revenue; others on follow-up + response only. */
-  @IsOptional() @IsBoolean() tracksRevenue?: boolean;
-  @IsOptional() @IsInt() @Min(0) position?: number;
+  @IsOmittable() @IsBoolean() tracksRevenue?: boolean;
+  @IsOmittable() @IsInt() @Min(0) position?: number;
 }
-export class UpdateDepartmentDto extends PartialType(CreateDepartmentDto) {}
+export class UpdateDepartmentDto extends PartialType(CreateDepartmentDto, {
+  skipNullProperties: false,
+}) {}

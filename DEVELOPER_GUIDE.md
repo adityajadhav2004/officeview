@@ -4,6 +4,8 @@ A map of the OfficeView codebase. Start here when you need to find a URL, a log,
 
 ---
 
+Making it faster or bigger: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
+
 ## 1. Running locally (no Docker)
 
 | What                     | Command (from the repo root)                                                     | Notes                                              |
@@ -15,6 +17,43 @@ A map of the OfficeView codebase. Start here when you need to find a URL, a log,
 | Demo data                | `pnpm db:seed`                                                                   | **Wipes all tables** and reseeds                   |
 | Run everything           | `pnpm dev`                                                                       | API with watch on :3000, Vite on :5173             |
 | Regenerate the 3D models | `pnpm --filter @officeview/web models` and `pnpm --filter @officeview/web robot` | The robot script downloads from GitHub             |
+
+### How `pnpm dev` starts both
+
+`npm run dev` and `pnpm dev` run the same `dev` script from the root `package.json` (pnpm must be installed either way):
+
+```bash
+pnpm --filter @officeview/shared build && pnpm --parallel --filter @officeview/api --filter @officeview/web dev
+```
+
+1. Builds `packages/shared` once. The API imports its compiled `dist/`.
+2. `--parallel` then runs the `dev` script of both apps at the same time, in one terminal, with each line prefixed by the app it came from. `Ctrl+C` stops both.
+
+| App | Its `dev` script     | Port | Reloads on change                        |
+| --- | -------------------- | ---- | ---------------------------------------- |
+| API | `nest start --watch` | 3000 | Recompiles and restarts                  |
+| Web | `vite`               | 5173 | Updates in the browser without a restart |
+
+They are two separate processes. The browser calls the API at `VITE_API_URL`, and the API allows that origin through `CORS_ORIGIN`.
+
+### Running them separately
+
+Use two terminals, both at the repo root:
+
+```bash
+# once, and again after any change in packages/shared
+pnpm --filter @officeview/shared build
+
+# terminal 1: backend
+pnpm --filter @officeview/api dev
+
+# terminal 2: frontend
+pnpm --filter @officeview/web dev
+```
+
+The API needs Postgres running. The web app starts without the API, but you cannot sign in.
+
+The API does not pick up edits in `packages/shared` until you rebuild it. The web app reads the shared source directly, so it does.
 
 Demo logins (password `password123`, all `@officeview.dev`):
 
@@ -46,16 +85,16 @@ officeview/
 │   │   ├── src/
 │   │   │   ├── main.ts              bootstrap (Helmet, CORS, ValidationPipe, Swagger at /docs)
 │   │   │   ├── setup.ts             shared app config, also used by e2e tests
-│   │   │   ├── app.module.ts        all modules + global guards (Throttler → JWT → Roles) + error filter
+│   │   │   ├── app.module.ts        all modules + global guards (Throttler → JWT → Permissions) + error filter
 │   │   │   ├── openapi.ts           writes openapi.json without a DB (pnpm openapi)
 │   │   │   ├── config/env.ts        env validation (zod): what the API needs to boot
-│   │   │   ├── common/              error filter, decorators (@Public, @Roles, @CurrentUser), range DTO
+│   │   │   ├── common/              error filter, decorators (@Public, @RequirePermission, @CurrentUser), range DTO
 │   │   │   ├── database/
 │   │   │   │   ├── entities.ts      ALL TypeORM entities + enums, in one file
 │   │   │   │   ├── migrations/      generated + reviewed migrations (synchronize is always false)
 │   │   │   │   ├── data-source.ts   standalone DataSource for the TypeORM CLI
 │   │   │   │   └── seed.ts          demo data generator
-│   │   │   ├── auth/                login / refresh / me, JWT strategy, JwtAuthGuard, RolesGuard
+│   │   │   ├── auth/                login / refresh / me, JWT strategy, JwtAuthGuard, PermissionsGuard
 │   │   │   ├── access/              WHO CAN SEE WHOM (AccessService) + EmployeeAccessGuard (403s)
 │   │   │   ├── metrics/             score.ts (pure scoring), MetricsService (all reporting SQL)
 │   │   │   ├── standards/           GET/PUT /standards (CEO only to write), cached per org

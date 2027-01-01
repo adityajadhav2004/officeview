@@ -27,18 +27,17 @@ import PersonAvatar from './app/PersonAvatar.vue';
 import EmptyState from './app/EmptyState.vue';
 import GlobalSearch from './GlobalSearch.vue';
 import { useAuthStore } from '@/stores/auth';
-import { liveConnected, notifications, useLive } from '@/composables/useLive';
+import { liveConnected, notifications } from '@/composables/useLive';
 import { navFor } from '@/lib/nav';
 import { relative } from '@/lib/format';
 
 defineProps<{ immersive: boolean }>();
 const auth = useAuthStore();
 const router = useRouter();
-const live = useLive();
 const searchOpen = ref(false);
 const seen = ref(0);
 const unread = computed(() => Math.max(0, notifications.value.length - seen.value));
-const nav = computed(() => navFor(auth.can));
+const nav = computed(() => navFor(auth.can, !!auth.user?.employeeId));
 
 const now = ref(new Date());
 let timer: ReturnType<typeof setInterval>;
@@ -63,9 +62,7 @@ const clock = computed(() =>
 const isMac = typeof navigator !== 'undefined' && /Mac/.test(navigator.platform);
 
 function logout() {
-  live.disconnect();
   auth.logout();
-  void router.push('/login');
 }
 </script>
 
@@ -259,7 +256,7 @@ function logout() {
             <span v-if="themeMode === m" class="ml-auto text-primary">●</span>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem @select="router.push('/me')"
+          <DropdownMenuItem v-if="auth.user?.employeeId" @select="router.push('/me')"
             ><UserRound class="size-4" /> My dashboard</DropdownMenuItem
           >
           <DropdownMenuItem @select="logout"><LogOut class="size-4" /> Sign out</DropdownMenuItem>

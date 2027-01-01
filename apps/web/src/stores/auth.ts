@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import { api, tokenStore, unwrap } from '@/api/client';
+import { api, ApiError, tokenStore, unwrap } from '@/api/client';
 import type { Me } from '@/api/types';
 import type { Permission } from '@officeview/shared';
 
@@ -29,14 +29,17 @@ export const useAuthStore = defineStore('auth', () => {
     if (!tokenStore.get()) return;
     try {
       user.value = await unwrap(api.GET('/auth/me'));
-    } catch {
-      tokenStore.set(null);
+    } catch (e) {
+      // Anything but "not signed in" (API restarting, no network) keeps the session and retries later.
+      if (e instanceof ApiError && e.status === 401) tokenStore.set(null);
+      else loaded.value = false;
     }
   }
 
   function logout() {
     tokenStore.set(null);
-    user.value = null;
+    // A full page load drops every in-memory copy of this user's data: query cache, live feed, socket.
+    window.location.assign('/login');
   }
 
   const accessToken = () => tokenStore.get()?.accessToken ?? null;
